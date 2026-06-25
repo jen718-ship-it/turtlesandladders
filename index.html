@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turtles & Ladders Companion</title>
+    <style>
+        :root {
+            /* Board Game Theme Colors */
+            --blue: #1565c0;
+            --yellow: #fbc02d;
+            --green: #2e7d32;
+            --green-light: #a5d6a7;
+            --red: #d32f2f;
+            --ocean: #00838f;
+            --ocean-light: #e0f7fa;
+            --bg: #f0fdfa;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', sans-serif;
+            background-color: var(--bg);
+            color: #1a3038;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+            color: var(--ocean);
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.05);
+        }
+
+        p.subtitle {
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #555;
+        }
+
+        /* 100 Blocks Grid */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 10px;
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            border: 4px solid var(--ocean);
+        }
+
+        .block {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+            border: 3px solid rgba(0,0,0,0.15);
+        }
+
+        /* Rotating thematic block colors */
+        .block:nth-child(5n+1) { background-color: var(--blue); }
+        .block:nth-child(5n+2) { background-color: var(--yellow); color: #333; text-shadow: none; }
+        .block:nth-child(5n+3) { background-color: var(--green); }
+        .block:nth-child(5n+4) { background-color: var(--red); }
+        .block:nth-child(5n+5) { background-color: var(--ocean); }
+
+        .block:hover {
+            transform: scale(1.12);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+            z-index: 5;
+        }
+
+        .block.visited {
+            background-color: #b0bec5 !important;
+            color: #eceff1 !important;
+            text-shadow: none;
+            border-color: #78909c;
+            opacity: 0.6;
+        }
+
+        /* BIGGER Popup Window Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            padding: 45px;
+            border-radius: 25px;
+            max-width: 750px; 
+            width: 85%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            text-align: center;
+            position: relative;
+            animation: popup 0.25s ease-out;
+            border: 6px solid var(--ocean);
+        }
+
+        @keyframes popup {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h2 {
+            margin-top: 0;
+            color: var(--blue);
+            font-size: 2.2rem;
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            margin: 30px 0;
+            line-height: 1.6;
+            font-weight: bold;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 35px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-family: inherit;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: translateY(2px);
+        }
+
+        .btn-hint {
+            background-color: var(--yellow);
+            color: #5d4037;
+        }
+        .btn-hint:hover { background-color: #fdd835; }
+
+        .btn-answer {
+            background-color: var(--green-light);
+            color: #1b5e20;
+        }
+        .btn-answer:hover { background-color: #81c784; }
+
+        .btn-close {
+            background-color: #cfd8dc;
+            color: #37474f;
+        }
+        .btn-close:hover { background-color: #b0bec5; }
+
+        /* Multi-Block Displays */
+        .display-container {
+            margin-top: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .info-card {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hint-card {
+            background-color: #fffde7;
+            border: 3px dashed var(--yellow);
+            color: #f57f17;
+            letter-spacing: 2px;
+        }
+
+        .answer-card {
+            background-color: var(--ocean-light);
+            border: 3px solid var(--ocean);
+            color: var(--blue);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🐢 Turtles & Ladders Quiz 🎲</h1>
+    <p class="subtitle">Click the block that matches your piece on the board!</p>
+
+    <div class="grid-container" id="grid"></div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2 id="modalTitle">Block #0</h2>
+            <div class="question-text" id="questionText">Question Content</div>
+            
+            <div class="btn-container">
+                <button class="btn-hint" id="hintBtn">💡 Hint</button>
+                <button class="btn-answer" id="answerBtn">🔑 Answer</button>
+                <button class="btn-close" id="closeBtn">✖ Close</button>
+            </div>
+
+            <div class="display-container" id="hintContainer"></div>
+            <div class="display-container" id="answerContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const baseQuestions = [
+            { q: "What are the parts of a green sea turtle? The parts of a green sea turtle are …", a: "head, eyes, mouth, nostrils, and flippers" },
+            { q: "What do sea turtles use to swim? Sea turtles use their _________ to swim.", a: "flippers" },
+            { q: "Can green sea turtles breathe underwater?", a: "No, they can’t." },
+            { q: "What is the hard top shell of a turtle called? The hard top shell of a turtle is called _________.", a: "carapace" },
+            { q: "What is the bottom shell of a turtle called? The bottom shell of a turtle is called a __________.", a: "Plastron" },
+            { q: "How many flippers does a green sea turtle have? A green sea turtle have ____ flippers.", a: "four" },
+            { q: "Where do mother green sea turtles lay eggs? Mother green sea turtles lay eggs on the __________.", a: "beach" },
+            { q: "What comes out of a turtle egg? A ________ comes out of a turtle egg.", a: "hatchling" },
+            { q: "What is the first stage of a turtle’s life cycle?", a: "egg" },
+            { q: "Arrange the life cycle of a green sea turtle: adult turtle, egg, young turtle, hatchling", a: "egg – hatchling – young turtle – adult turtle" },
+            { q: "What do baby turtles do after they hatch?", a: "They go to the ocean/sea." },
+            { q: "Which countries do green sea turtles of Wang-an go to get food?", a: "Taiwan, Japan, Philippines, China" },
+            { q: "What is the name of the tracking device attached to the shell of sea turtles? The name of the tracking device attached to the shell of sea turtles is ___________.", a: "transmitter" },
+            { q: "What do adult green sea turtles eat? Adult green sea turtles eat _____________.", a: "seagrass, algae, seaweed" },
+            { q: "What do baby green sea turtles eat? Baby green sea turtles eat ____________.", a: "jellyfish, crabs, shrimps" },
+            { q: "Why are they called “green” sea turtles? They are called “green” sea turtles because they have ______________________.", a: "green fat under their shell" },
+            { q: "Why is green sea turtles’ fat green?", a: "Because they eat sea grass and algae." },
+            { q: "What are the predators of green sea turtles hatchlings? The predators of green sea turtles’ hatchlings are ______________.", a: "birds, crabs, fish" },
+            { q: "What animals can eat adult green sea turtles? ______ can eat adult green sea turtles.", a: "Sharks" },
+            { q: "It is a word that means helping sick or injured turtles be healthy again.", a: "rehabilitation" },
+            { q: "What can you do to help green sea turtles not be endangered again?", a: "" } 
+        ];
+
+        const questions = [];
+        for (let i = 0; i < 100; i++) {
+            questions.push(baseQuestions[i % baseQuestions.length]);
+        }
+
+        const grid = document.getElementById('grid');
+        const overlay = document.getElementById('modalOverlay');
+        const modalTitle = document.getElementById('modalTitle');
+        const questionText = document.getElementById('questionText');
+        const hintBtn = document.getElementById('hintBtn');
+        const answerBtn = document.getElementById('answerBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const hintContainer = document.getElementById('hintContainer');
+        const answerContainer = document.getElementById('answerContainer');
+
+        let currentActiveBlock = null;
+
+        // NEW EASTER HINT LOGIC: Only blanks out every 3rd letter (keeps ~75% visible)
+        function generateMaskedText(str) {
+            return str.split('').map((char, index) => {
+                if (/[a-zA-Z]/.test(char)) {
+                    // Hides index 2, 5, 8, etc. Leaving most letters visible.
+                    return (index + 1) % 3 === 0 ? '_' : char;
+                }
+                return char;
+            }).join('');
+        }
+
+        for (let i = 1; i <= 100; i++) {
+            const block = document.createElement('div');
+            block.classList.add('block');
+            block.innerText = i;
+            block.addEventListener('click', () => {
+                currentActiveBlock = block;
+                openModal(i);
+            });
+            grid.appendChild(block);
+        }
+
+        function openModal(blockNumber) {
+            const qData = questions[blockNumber - 1];
+            modalTitle.innerText = `Block #${blockNumber}`;
+            questionText.innerText = qData.q;
+            
+            hintContainer.innerHTML = '';
+            answerContainer.innerHTML = '';
+            
+            hintBtn.onclick = () => {
+                hintContainer.innerHTML = ''; 
+                if (!qData.a) {
+                    createBlockElement(hintContainer, "Think up your own creative idea!", "hint-card");
+                } else {
+                    const parts = qData.a.split(',');
+                    parts.forEach(part => {
+                        createBlockElement(hintContainer, generateMaskedText(part.trim()), "hint-card");
+                    });
+                }
+            };
+
+            answerBtn.onclick = () => {
+                answerContainer.innerHTML = ''; 
+                if (!qData.a) {
+                    createBlockElement(answerContainer, "No set answer! Share your thoughts with the room.", "answer-card");
+                } else {
+                    const parts = qData.a.split(',');
+                    parts.forEach(part => {
+                        createBlockElement(answerContainer, part.trim(), "answer-card");
+                    });
+                }
+            };
+
+            overlay.style.display = 'flex';
+        }
+
+        function createBlockElement(container, text, className) {
+            const card = document.createElement('div');
+            card.className = `info-card ${className}`;
+            card.innerText = text;
+            container.appendChild(card);
+        }
+
+        function closeModal() {
+            overlay.style.display = 'none';
+            if (currentActiveBlock) {
+                currentActiveBlock.classList.add('visited');
+            }
+        }
+
+        closeBtn.addEventListener('click', closeModal);
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+    </script>
+</body>
+</html>
